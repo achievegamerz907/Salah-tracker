@@ -1,0 +1,3336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Salah Tracker" />
+  <title>Salah Tracker</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f4f7f5;
+      color: #1a2e25;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px 104px;
+    }
+
+    .app-card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 24px 16px;
+      box-shadow: 0 10px 30px rgba(16, 65, 45, 0.08);
+      align-self: flex-start;
+    }
+
+    .header {
+      margin-bottom: 20px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid #d5e6df;
+      background: #ffffff;
+      color: #134e4a;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      padding: 0;
+    }
+
+    .icon-btn:hover {
+      background: #f0f7f4;
+      border-color: #99d5cb;
+      transform: rotate(20deg);
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .greeting-text {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f766e;
+      margin-bottom: 2px;
+    }
+
+    .times-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .times-status {
+      font-size: 12px;
+      color: #5c7268;
+    }
+
+    .times-link-btn {
+      border: none;
+      background: #e6f4f1;
+      color: #0f766e;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .times-link-btn:hover {
+      background: #d1fae5;
+    }
+
+    .live-clock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    .next-prayer-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: #065f46;
+      background: #d1fae5;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    body.dark .next-prayer-pill {
+      background: #12382b;
+      color: #6ee7b7;
+    }
+
+    body.dark .times-link-btn {
+      background: #19382e;
+      color: #5eead4;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f766e;
+      background: #e6f4f1;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #9a3412;
+      background: #ffedd5;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0f2920;
+      margin-bottom: 4px;
+    }
+
+    .date-text {
+      font-size: 14px;
+      color: #5c7268;
+    }
+
+    .progress-box {
+      background: #f0f7f4;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #134e4a;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #d5e6df;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #0d9488;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .prayer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .prayer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border: 1.5px solid #e2ebe6;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      user-select: none;
+      background: #ffffff;
+    }
+
+    .prayer-item:hover {
+      border-color: #99d5cb;
+      background: #fafdfb;
+      transform: translateY(-1px);
+    }
+
+    .prayer-item:active {
+      transform: scale(0.985);
+    }
+
+    .prayer-item.done {
+      background: #ecfdf5;
+      border-color: #10b981;
+    }
+
+    .prayer-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .prayer-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #112a22;
+    }
+
+    .prayer-item.done .prayer-name {
+      color: #065f46;
+    }
+
+    .prayer-sub {
+      font-size: 12px;
+      color: #6b7f76;
+    }
+
+    .check-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid #b8cbc2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: transparent;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .prayer-item.done .check-circle {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+      animation: checkPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: #5c7268;
+      min-height: 20px;
+    }
+
+    .actions-row {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid #d5e6df;
+      color: #4b6358;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .reset-btn:hover {
+      background: #f0f7f4;
+      border-color: #99d5cb;
+      color: #0f2920;
+    }
+
+    .submit-btn {
+      background: #0f766e;
+      border: 1px solid #0f766e;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .submit-btn:hover {
+      background: #0d645d;
+    }
+
+    .prayer-item.locked {
+      cursor: default;
+      opacity: 0.85;
+    }
+
+    .prayer-item.locked:hover {
+      transform: none;
+      border-color: #e2ebe6;
+      background: #ffffff;
+    }
+
+    .prayer-item.done.locked:hover {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .locked-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #065f46;
+      background: #d1fae5;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .day-page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .back-btn {
+      background: #f0f7f4;
+      border: 1px solid #d5e6df;
+      color: #134e4a;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .back-btn:hover {
+      background: #e6f4f1;
+    }
+
+    .day-page-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f2920;
+      margin-bottom: 12px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 41, 32, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 40px rgba(15, 41, 32, 0.2);
+      animation: fadeSlideIn 0.2s ease-out;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f2920;
+      margin-bottom: 8px;
+    }
+
+    .modal-text {
+      font-size: 14px;
+      color: #4b6358;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .settings-card {
+      max-width: 390px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .settings-section {
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2ebe6;
+    }
+
+    .settings-section:last-of-type {
+      border-bottom: none;
+      margin-bottom: 4px;
+      padding-bottom: 0;
+    }
+
+    .settings-heading {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #5c7268;
+      margin-bottom: 10px;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0f2920;
+    }
+
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: #cbd5d0;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      padding: 0;
+    }
+
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .switch.on {
+      background: #0f766e;
+    }
+
+    .switch.on::after {
+      transform: translateX(20px);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #4b6358;
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d5e6df;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: #0f2920;
+      background: #ffffff;
+    }
+
+    .field-input:focus {
+      outline: 2px solid #0f766e;
+      border-color: transparent;
+    }
+
+    .loc-btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .loc-status {
+      font-size: 12px;
+      color: #5c7268;
+      margin-top: 8px;
+    }
+
+    /* Dark Mode Theme */
+    body.dark {
+      background: #0b1411;
+      color: #e6f2ec;
+    }
+
+    body.dark .app-card,
+    body.dark .modal-card {
+      background: #13211c;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    body.dark h1,
+    body.dark .cal-month,
+    body.dark .breakdown-title,
+    body.dark .day-page-title,
+    body.dark .modal-title,
+    body.dark .toggle-row {
+      color: #ecfdf5;
+    }
+
+    body.dark .date-text,
+    body.dark .footer-note,
+    body.dark .times-status,
+    body.dark .loc-status,
+    body.dark .settings-heading,
+    body.dark .field-label,
+    body.dark .modal-text,
+    body.dark .prayer-sub,
+    body.dark .cal-weekdays,
+    body.dark .breakdown-count,
+    body.dark .stat-label {
+      color: #9ab3a7;
+    }
+
+    body.dark .badge,
+    body.dark .nav-btn.active {
+      background: #19382e;
+      color: #5eead4;
+    }
+
+    body.dark .progress-box,
+    body.dark .stat-card,
+    body.dark .cal-detail {
+      background: #182b24;
+      color: #d1fae5;
+    }
+
+    body.dark .progress-top,
+    body.dark .stat-value,
+    body.dark .greeting-text {
+      color: #5eead4;
+    }
+
+    body.dark .progress-track,
+    body.dark .breakdown-track {
+      background: #253d34;
+    }
+
+    body.dark .prayer-item {
+      background: #162721;
+      border-color: #263f36;
+    }
+
+    body.dark .prayer-item:hover {
+      background: #1b3029;
+      border-color: #2dd4bf;
+    }
+
+    body.dark .prayer-name,
+    body.dark .breakdown-top {
+      color: #e6f2ec;
+    }
+
+    body.dark .prayer-item.done {
+      background: #12382b;
+      border-color: #10b981;
+    }
+
+    body.dark .prayer-item.done .prayer-name {
+      color: #6ee7b7;
+    }
+
+    body.dark .check-circle {
+      border-color: #3d5c50;
+    }
+
+    body.dark .icon-btn,
+    body.dark .cal-nav-btn,
+    body.dark .reset-btn,
+    body.dark .back-btn,
+    body.dark .field-input {
+      background: #1a2d26;
+      border-color: #2c473d;
+      color: #e6f2ec;
+    }
+
+    body.dark .cal-day {
+      background: #1a2d26;
+      color: #9ab3a7;
+    }
+
+    body.dark .cal-day.empty {
+      background: transparent;
+    }
+
+    body.dark .cal-day.status-all {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    body.dark .cal-day.status-fard {
+      background: #0f766e;
+      color: #ccfbf1;
+    }
+
+    body.dark .cal-day.status-partial {
+      background: #78350f;
+      color: #fde68a;
+    }
+
+    body.dark .bottom-nav,
+    body.dark .legend,
+    body.dark .settings-section {
+      border-color: #243b32;
+    }
+
+    body.dark .nav-btn {
+      color: #9ab3a7;
+    }
+
+    body.dark .nav-btn:hover {
+      background: #1a2d26;
+      color: #e6f2ec;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 440px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 2px;
+      padding: 6px 8px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid #e2ebe6;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(15, 41, 32, 0.14);
+      z-index: 30;
+    }
+
+    .nav-plus-btn {
+      width: 40px;
+      height: 40px;
+      margin: 0 4px;
+      border: none;
+      border-radius: 50%;
+      background: #0f766e;
+      color: #ffffff;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.35);
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .nav-plus-btn:hover {
+      background: #0d645d;
+      transform: scale(1.06);
+    }
+
+    .nav-plus-btn.active {
+      box-shadow: 0 0 0 3px #99f6e4;
+    }
+
+    .cal-day.status-all-todos {
+      background: #6366f1;
+      color: #ffffff;
+    }
+
+    body.dark .cal-day.status-all-todos {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+
+    .dot-all-todos {
+      background: #6366f1;
+    }
+
+    .todo-form {
+      background: #f6faf8;
+      border: 1px solid #e2ebe6;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    body.dark .todo-form {
+      background: #182b24;
+      border-color: #263f36;
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid #e2ebe6;
+      border-radius: 14px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    body.dark .todo-item {
+      background: #162721;
+      border-color: #263f36;
+    }
+
+    .todo-item.done {
+      background: #eef2ff;
+      border-color: #6366f1;
+    }
+
+    body.dark .todo-item.done {
+      background: #232652;
+      border-color: #818cf8;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .todo-item.done .check-circle {
+      background: #6366f1;
+      border-color: #6366f1;
+      color: #ffffff;
+      animation: checkPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .todo-del-btn {
+      border: none;
+      background: transparent;
+      color: #9ab3a7;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .todo-del-btn:hover {
+      color: #b91c1c;
+      background: #fef2f2;
+    }
+
+    body.dark .bottom-nav {
+      background: rgba(19, 33, 28, 0.94);
+      border-color: #243b32;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .alarm-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .alarm-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid #e2ebe6;
+      border-radius: 14px;
+      background: #ffffff;
+    }
+
+    body.dark .alarm-item {
+      background: #162721;
+      border-color: #263f36;
+    }
+
+    .alarm-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .alarm-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f2920;
+    }
+
+    body.dark .alarm-name {
+      color: #e6f2ec;
+    }
+
+    .alarm-select {
+      font-family: inherit;
+      font-size: 12px;
+      color: #4b6358;
+      background: #f4f7f5;
+      border: 1px solid #d5e6df;
+      border-radius: 8px;
+      padding: 4px 8px;
+    }
+
+    body.dark .alarm-select {
+      background: #1a2d26;
+      border-color: #2c473d;
+      color: #9ab3a7;
+    }
+
+    .alarm-banner {
+      background: #ecfdf5;
+      border: 1.5px solid #10b981;
+      color: #065f46;
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    body.dark .alarm-banner {
+      background: #12382b;
+      color: #6ee7b7;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7f76;
+      min-width: 0;
+      width: 100%;
+      padding: 7px 2px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.18s ease;
+    }
+
+    .nav-btn:hover {
+      background: #f4f7f5;
+      color: #134e4a;
+    }
+
+    .nav-btn.active {
+      background: #e6f4f1;
+      color: #0f766e;
+    }
+
+    .nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      background: #f0f7f4;
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f766e;
+      margin-bottom: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #4b6358;
+    }
+
+    .breakdown-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f2920;
+      margin-bottom: 10px;
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .breakdown-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      color: #1a2e25;
+    }
+
+    .breakdown-count {
+      color: #5c7268;
+      font-weight: 500;
+    }
+
+    .breakdown-track {
+      width: 100%;
+      height: 8px;
+      background: #e2ebe6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .breakdown-fill {
+      height: 100%;
+      background: #10b981;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .cal-month {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f2920;
+    }
+
+    .cal-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid #d5e6df;
+      background: #ffffff;
+      color: #134e4a;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-nav-btn:hover {
+      background: #f0f7f4;
+    }
+
+    .cal-weekdays,
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-weekdays {
+      margin-bottom: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #6b7f76;
+    }
+
+    .cal-day {
+      aspect-ratio: 1;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: #f4f7f5;
+      color: #6b7f76;
+      transition: transform 0.12s ease;
+    }
+
+    .cal-day:hover:not(.empty) {
+      transform: scale(1.05);
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      cursor: default;
+    }
+
+    .cal-day.today {
+      border-color: #0f766e;
+    }
+
+    .cal-day.selected {
+      box-shadow: 0 0 0 2px #0f2920;
+    }
+
+    .cal-day.status-all {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    .cal-day.status-fard {
+      background: #99f6e4;
+      color: #134e4a;
+    }
+
+    .cal-day.status-partial {
+      background: #fde68a;
+      color: #78350f;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e2ebe6;
+      font-size: 12px;
+      color: #4b6358;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    .dot-all { background: #059669; }
+    .dot-fard { background: #99f6e4; }
+    .dot-partial { background: #fde68a; }
+    .dot-none { background: #f4f7f5; border: 1px solid #d5e6df; }
+
+    .cal-detail {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #134e4a;
+      background: #f0f7f4;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      min-height: 38px;
+    }
+
+    .cal-editor-title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #0f2920;
+    }
+
+    .cal-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .cal-chip {
+      border: 1px solid #cde0d8;
+      background: #ffffff;
+      color: #4b6358;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cal-chip.done {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .cal-chip:active {
+      transform: scale(0.95);
+    }
+
+    .view-animate {
+      animation: fadeSlideIn 0.25s ease-out;
+    }
+
+    .streak-pill.bump {
+      animation: streakBump 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes checkPop {
+      0% { transform: scale(0.6); }
+      60% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes streakBump {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    .onboard-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0f2920;
+      margin-bottom: 6px;
+    }
+
+    .onboard-sub {
+      font-size: 14px;
+      color: #5c7268;
+      margin-bottom: 20px;
+      line-height: 1.45;
+    }
+
+    .choice-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      border: 1.5px solid #d5e6df;
+      background: #ffffff;
+      color: #4b6358;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .choice-btn:hover {
+      border-color: #99d5cb;
+      transform: translateY(-1px);
+    }
+
+    .choice-btn.selected {
+      background: #e6f4f1;
+      border-color: #0f766e;
+      color: #0f766e;
+      animation: choicePop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ob-card-box {
+      background: #f6faf8;
+      border: 1px solid #e2ebe6;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    body.dark .ob-card-box {
+      background: #182b24;
+      border-color: #263f36;
+    }
+
+    .ob-stagger > * {
+      animation: fadeSlideIn 0.35s ease-out both;
+    }
+
+    .ob-stagger > *:nth-child(1) { animation-delay: 0.02s; }
+    .ob-stagger > *:nth-child(2) { animation-delay: 0.06s; }
+    .ob-stagger > *:nth-child(3) { animation-delay: 0.1s; }
+    .ob-stagger > *:nth-child(4) { animation-delay: 0.14s; }
+    .ob-stagger > *:nth-child(5) { animation-delay: 0.18s; }
+    .ob-stagger > *:nth-child(6) { animation-delay: 0.22s; }
+    .ob-stagger > *:nth-child(7) { animation-delay: 0.26s; }
+
+    .modal-backdrop {
+      animation: backdropFade 0.18s ease-out;
+    }
+
+    @keyframes choicePop {
+      0% { transform: scale(0.96); }
+      60% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes backdropFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .form-error {
+      font-size: 12px;
+      font-weight: 600;
+      color: #b91c1c;
+      background: #fef2f2;
+      padding: 8px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .full-btn {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+
+    body.dark .onboard-title {
+      color: #ecfdf5;
+    }
+
+    body.dark .onboard-sub {
+      color: #9ab3a7;
+    }
+
+    body.dark .choice-btn {
+      background: #1a2d26;
+      border-color: #2c473d;
+      color: #9ab3a7;
+    }
+
+    body.dark .choice-btn.selected {
+      background: #19382e;
+      border-color: #5eead4;
+      color: #5eead4;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-card">
+    <section id="view-onboarding" class="hidden ob-stagger">
+      <span class="badge">Welcome • Setup</span>
+      <h1 class="onboard-title">Set Up Your Salah Tracker</h1>
+      <p class="onboard-sub">Tell us a few details to personalize your daily tracker and prayer times.</p>
+
+      <div class="field-group">
+        <label class="field-label" for="ob-name">Your Name *</label>
+        <input type="text" class="field-input" id="ob-name" placeholder="e.g. Amina" />
+      </div>
+
+      <div class="ob-card-box">
+        <div class="field-group">
+          <label class="field-label" for="ob-method">Calculation Method *</label>
+          <select class="field-input" id="ob-method">
+            <option value="1">Karachi — Univ. of Islamic Sciences</option>
+            <option value="2">ISNA — North America</option>
+            <option value="3">Muslim World League (MWL)</option>
+            <option value="4">Umm Al-Qura — Makkah</option>
+            <option value="5">Egyptian General Authority</option>
+            <option value="13">Diyanet — Turkey</option>
+            <option value="11">Singapore — MUIS</option>
+          </select>
+        </div>
+        <div class="field-group" style="margin-bottom: 0;">
+          <label class="field-label" for="ob-school">Madhab (Asr Timing) *</label>
+          <select class="field-input" id="ob-school">
+            <option value="0">Standard (Shafi'i, Maliki, Hanbali)</option>
+            <option value="1">Hanafi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="ob-goal">Your Daily Goal *</label>
+        <input type="text" class="field-input" id="ob-goal" placeholder="e.g. Pray all 5 on time" />
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">Do you want to track Tahajjud? *</span>
+        <div class="choice-row">
+          <button type="button" class="choice-btn" id="ob-tahajjud-yes">Yes, include Tahajjud</button>
+          <button type="button" class="choice-btn" id="ob-tahajjud-no">No, 5 Fard only</button>
+        </div>
+      </div>
+
+      <p class="form-error hidden" id="ob-error"></p>
+      <button type="button" class="submit-btn full-btn" id="ob-submit">Start Tracking</button>
+    </section>
+
+    <div id="app-shell">
+    <header class="header">
+      <div class="header-top">
+        <span class="badge" id="hijri-badge">🌙 Daily Salah</span>
+        <div class="header-right">
+          <span class="streak-pill" id="streak-pill">🔥 0 day streak</span>
+          <button type="button" class="icon-btn" id="settings-btn" aria-label="Open settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <p class="greeting-text hidden" id="greeting-text"></p>
+      <h1>Daily Salah Tracker</h1>
+      <div class="live-clock-row">
+        <p class="date-text" id="today-date"></p>
+        <span class="next-prayer-pill hidden" id="next-prayer-pill"></span>
+      </div>
+      <div class="times-bar">
+        <span class="times-status" id="times-status">Loading prayer times...</span>
+        <button type="button" class="times-link-btn" id="detect-loc-btn">Detect Location</button>
+      </div>
+    </header>
+
+
+
+    <div id="view-today">
+    <section class="progress-box" aria-label="Daily progress">
+      <div class="progress-top">
+        <span>Today's Progress</span>
+        <span id="progress-count">0 / 5 completed</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </section>
+
+    <ul class="prayer-list" id="prayer-list"></ul>
+
+    <p class="footer-note" id="footer-note">Tap a prayer to mark it completed.</p>
+    <div class="actions-row" id="today-actions">
+      <button type="button" class="reset-btn" id="reset-btn">Reset Day</button>
+      <button type="button" class="submit-btn" id="submit-today-btn">Submit Day</button>
+    </div>
+    </div>
+
+    <div id="view-calendar" class="hidden">
+      <div class="cal-header">
+        <button type="button" class="cal-nav-btn" id="prev-month" aria-label="Previous month">&#8249;</button>
+        <span class="cal-month" id="cal-month-label"></span>
+        <button type="button" class="cal-nav-btn" id="next-month" aria-label="Next month">&#8250;</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="legend">
+        <span class="legend-item"><span class="legend-dot dot-all-todos"></span>Salah + All To-Dos</span>
+        <span class="legend-item" id="legend-all-item"><span class="legend-dot dot-all"></span>All (incl. Tahajjud)</span>
+        <span class="legend-item" id="legend-fard-item"><span class="legend-dot dot-fard"></span>Just Fard</span>
+        <span class="legend-item"><span class="legend-dot dot-partial"></span>Missed some</span>
+        <span class="legend-item"><span class="legend-dot dot-none"></span>No data</span>
+      </div>
+      <div class="cal-detail" id="cal-detail">Tap any day up to today to open and edit that date.</div>
+    </div>
+
+    <div id="view-day-detail" class="hidden">
+      <div class="day-page-header">
+        <button type="button" class="back-btn" id="back-to-cal">&#8249; Calendar</button>
+        <span class="locked-pill hidden" id="detail-locked-pill">🔒 Submitted</span>
+      </div>
+      <div class="day-page-title" id="detail-date-title"></div>
+      <p class="times-status" id="detail-times-status"></p>
+      <section class="progress-box" aria-label="Selected day progress">
+        <div class="progress-top">
+          <span>Day's Progress</span>
+          <span id="detail-progress-count">0 / 6 completed</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="detail-progress-fill"></div>
+        </div>
+      </section>
+      <ul class="prayer-list" id="detail-prayer-list"></ul>
+      <div class="breakdown-title hidden" id="detail-todo-title" style="margin-top: 16px;">Day's To-Dos</div>
+      <ul class="todo-list" id="detail-todo-list"></ul>
+      <p class="footer-note" id="detail-footer-note"></p>
+      <div class="actions-row" id="detail-actions">
+        <button type="button" class="reset-btn" id="detail-reset-btn">Reset Day</button>
+        <button type="button" class="submit-btn" id="submit-detail-btn">Submit Day</button>
+      </div>
+    </div>
+
+    <div id="view-summary" class="hidden">
+      <div class="cal-header">
+        <button type="button" class="cal-nav-btn" id="sum-prev-month" aria-label="Previous month">&#8249;</button>
+        <span class="cal-month" id="sum-month-label"></span>
+        <button type="button" class="cal-nav-btn" id="sum-next-month" aria-label="Next month">&#8250;</button>
+      </div>
+      <div class="summary-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-fard-days">0</div>
+          <div class="stat-label">Full Fard Days</div>
+        </div>
+        <div class="stat-card" id="stat-tahajjud-card">
+          <div class="stat-value" id="stat-tahajjud">0</div>
+          <div class="stat-label">Tahajjud Nights</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Total Prayers</div>
+        </div>
+      </div>
+      <div class="breakdown-title">Prayer Breakdown</div>
+      <div class="breakdown-list" id="breakdown-list"></div>
+    </div>
+
+    <div id="view-alarms" class="hidden">
+      <div class="day-page-title">Prayer Alarms</div>
+      <p class="times-status" style="margin-bottom: 14px;">Get a chime and alert before or at each Salah time.</p>
+      <div class="alarm-banner hidden" id="alarm-banner">
+        <span id="alarm-banner-text"></span>
+        <button type="button" class="reset-btn" id="alarm-dismiss-btn">Dismiss</button>
+      </div>
+      <div class="alarm-list" id="alarm-list"></div>
+      <div class="actions-row">
+        <button type="button" class="reset-btn" id="test-alarm-btn">Test Chime</button>
+        <button type="button" class="submit-btn" id="notify-perm-btn">Enable Notifications</button>
+      </div>
+      <p class="footer-note" id="alarm-status-note"></p>
+    </div>
+
+    <div id="view-todos" class="hidden">
+      <div class="day-page-title">To-Do &amp; Habits</div>
+      <div class="todo-form">
+        <div class="field-group">
+          <label class="field-label" for="todo-title-input">Task or Habit</label>
+          <input type="text" class="field-input" id="todo-title-input" placeholder="e.g. Morning Adhkar, Surah Al-Kahf" />
+        </div>
+        <div class="field-row">
+          <div class="field-group" style="margin-bottom: 0;">
+            <label class="field-label" for="todo-freq-select">Frequency</label>
+            <select class="field-input" id="todo-freq-select">
+              <option value="once">Single Day</option>
+              <option value="daily">Daily Habit</option>
+              <option value="weekly">Weekly Habit</option>
+            </select>
+          </div>
+          <div class="field-group" id="todo-date-group" style="margin-bottom: 0;">
+            <label class="field-label" for="todo-date-input">Date</label>
+            <input type="date" class="field-input" id="todo-date-input" />
+          </div>
+          <div class="field-group hidden" id="todo-weekday-group" style="margin-bottom: 0;">
+            <label class="field-label" for="todo-weekday-select">Day of Week</label>
+            <select class="field-input" id="todo-weekday-select">
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="submit-btn full-btn" id="add-todo-btn" style="margin-top: 12px;">Add To-Do</button>
+      </div>
+      <div class="breakdown-title">Today's Tasks</div>
+      <ul class="todo-list" id="todo-list"></ul>
+      <p class="footer-note" id="todo-empty-note">No tasks for today yet. Add one above!</p>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button type="button" class="nav-btn active" id="tab-today">
+        <span class="nav-icon">✓</span>
+        <span>Today</span>
+      </button>
+      <button type="button" class="nav-btn" id="tab-calendar">
+        <span class="nav-icon">📅</span>
+        <span>Calendar</span>
+      </button>
+      <button type="button" class="nav-plus-btn" id="tab-todos" aria-label="Add To-Do or Habit">+</button>
+      <button type="button" class="nav-btn" id="tab-summary">
+        <span class="nav-icon">📊</span>
+        <span>Summary</span>
+      </button>
+      <button type="button" class="nav-btn" id="tab-alarms">
+        <span class="nav-icon">🔔</span>
+        <span>Alarms</span>
+      </button>
+    </nav>
+    </div>
+  </main>
+
+  <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modal-title">Submit &amp; Lock Day?</h2>
+      <p class="modal-text" id="modal-text">Once you submit this day, its prayers cannot be edited anymore.</p>
+      <div class="modal-actions">
+        <button type="button" class="reset-btn" id="modal-cancel">Cancel</button>
+        <button type="button" class="submit-btn" id="modal-confirm">Yes, Submit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card settings-card">
+      <h2 class="modal-title" id="settings-title">Settings &amp; Profile</h2>
+
+      <div class="settings-section">
+        <div class="settings-heading">Appearance</div>
+        <div class="toggle-row">
+          <span>Dark Mode</span>
+          <button type="button" class="switch" id="dark-mode-toggle" role="switch" aria-checked="false" aria-label="Toggle dark mode"></button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-heading">Your Profile</div>
+        <div class="field-group">
+          <label class="field-label" for="profile-name">Name</label>
+          <input type="text" class="field-input" id="profile-name" placeholder="e.g. Amina" />
+        </div>
+        <div class="field-row">
+          <div class="field-group">
+            <label class="field-label" for="profile-city">City</label>
+            <input type="text" class="field-input" id="profile-city" placeholder="e.g. Kota" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="profile-country">Country</label>
+            <input type="text" class="field-input" id="profile-country" placeholder="e.g. India" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="profile-goal">Daily Intention</label>
+          <input type="text" class="field-input" id="profile-goal" placeholder="e.g. Pray all 5 on time" />
+        </div>
+        <div class="toggle-row">
+          <span>Include Tahajjud</span>
+          <button type="button" class="switch on" id="profile-tahajjud-toggle" role="switch" aria-checked="true" aria-label="Include Tahajjud"></button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-heading">Data Backup &amp; Restore</div>
+        <div class="loc-btn-row">
+          <button type="button" class="reset-btn" id="export-backup-btn">Export JSON Backup</button>
+          <button type="button" class="reset-btn" id="import-backup-btn">Import JSON Backup</button>
+          <input type="file" id="import-backup-input" accept="application/json,.json" class="hidden" />
+        </div>
+        <p class="loc-status" id="backup-status">Save or restore your prayer history, To-Dos, alarms, and settings.</p>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-heading">Calculation Method &amp; Location</div>
+        <div class="field-group">
+          <label class="field-label" for="calc-method">Calculation Method</label>
+          <select class="field-input" id="calc-method">
+            <option value="1">Karachi (Univ. of Islamic Sciences)</option>
+            <option value="2">ISNA (North America)</option>
+            <option value="3">Muslim World League (MWL)</option>
+            <option value="4">Umm Al-Qura (Makkah)</option>
+            <option value="5">Egyptian General Authority</option>
+            <option value="13">Diyanet (Turkey)</option>
+            <option value="11">Singapore (MUIS)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="calc-school">Asr Juristic Method</label>
+          <select class="field-input" id="calc-school">
+            <option value="0">Standard (Shafi'i, Maliki, Hanbali)</option>
+            <option value="1">Hanafi</option>
+          </select>
+        </div>
+        <div class="loc-btn-row">
+          <button type="button" class="reset-btn" id="gps-btn">Auto-Detect Location</button>
+        </div>
+        <p class="loc-status" id="loc-status">Using device location or saved city.</p>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="reset-btn" id="settings-close">Close</button>
+        <button type="button" class="submit-btn" id="settings-save">Save &amp; Update</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const prayers = [
+      { id: 'tahajjud', name: 'Tahajjud', timeLabel: 'Late Night (Sunnah)', done: false },
+      { id: 'fajr', name: 'Fajr', timeLabel: 'Dawn', done: false },
+      { id: 'dhuhr', name: 'Dhuhr', timeLabel: 'Midday', done: false },
+      { id: 'asr', name: 'Asr', timeLabel: 'Afternoon', done: false },
+      { id: 'maghrib', name: 'Maghrib', timeLabel: 'Sunset', done: false },
+      { id: 'isha', name: 'Isha', timeLabel: 'Night', done: false }
+    ];
+
+    const todayEl = document.getElementById('today-date');
+    const listEl = document.getElementById('prayer-list');
+    const countEl = document.getElementById('progress-count');
+    const fillEl = document.getElementById('progress-fill');
+    const noteEl = document.getElementById('footer-note');
+    const resetBtn = document.getElementById('reset-btn');
+    const streakEl = document.getElementById('streak-pill');
+    const tabToday = document.getElementById('tab-today');
+    const tabCalendar = document.getElementById('tab-calendar');
+    const tabSummary = document.getElementById('tab-summary');
+    const tabAlarms = document.getElementById('tab-alarms');
+    const viewAlarms = document.getElementById('view-alarms');
+    const alarmListEl = document.getElementById('alarm-list');
+    const alarmBanner = document.getElementById('alarm-banner');
+    const alarmBannerText = document.getElementById('alarm-banner-text');
+    const alarmDismissBtn = document.getElementById('alarm-dismiss-btn');
+    const testAlarmBtn = document.getElementById('test-alarm-btn');
+    const notifyPermBtn = document.getElementById('notify-perm-btn');
+    const alarmStatusNote = document.getElementById('alarm-status-note');
+    const tabTodos = document.getElementById('tab-todos');
+    const viewTodos = document.getElementById('view-todos');
+    const todoTitleInput = document.getElementById('todo-title-input');
+    const todoFreqSelect = document.getElementById('todo-freq-select');
+    const todoDateGroup = document.getElementById('todo-date-group');
+    const todoDateInput = document.getElementById('todo-date-input');
+    const todoWeekdayGroup = document.getElementById('todo-weekday-group');
+    const todoWeekdaySelect = document.getElementById('todo-weekday-select');
+    const addTodoBtn = document.getElementById('add-todo-btn');
+    const todoListEl = document.getElementById('todo-list');
+    const todoEmptyNote = document.getElementById('todo-empty-note');
+    const detailTodoTitle = document.getElementById('detail-todo-title');
+    const detailTodoList = document.getElementById('detail-todo-list');
+    const hijriBadge = document.getElementById('hijri-badge');
+    const viewToday = document.getElementById('view-today');
+    const viewCalendar = document.getElementById('view-calendar');
+    const viewSummary = document.getElementById('view-summary');
+    const sumMonthLabel = document.getElementById('sum-month-label');
+    const sumPrevBtn = document.getElementById('sum-prev-month');
+    const sumNextBtn = document.getElementById('sum-next-month');
+    const statFardDays = document.getElementById('stat-fard-days');
+    const statTahajjud = document.getElementById('stat-tahajjud');
+    const statTotal = document.getElementById('stat-total');
+    const breakdownList = document.getElementById('breakdown-list');
+    const todayActions = document.getElementById('today-actions');
+    const submitTodayBtn = document.getElementById('submit-today-btn');
+    const viewDayDetail = document.getElementById('view-day-detail');
+    const backToCalBtn = document.getElementById('back-to-cal');
+    const detailLockedPill = document.getElementById('detail-locked-pill');
+    const detailDateTitle = document.getElementById('detail-date-title');
+    const detailProgressCount = document.getElementById('detail-progress-count');
+    const detailProgressFill = document.getElementById('detail-progress-fill');
+    const detailPrayerList = document.getElementById('detail-prayer-list');
+    const detailFooterNote = document.getElementById('detail-footer-note');
+    const detailActions = document.getElementById('detail-actions');
+    const detailResetBtn = document.getElementById('detail-reset-btn');
+    const submitDetailBtn = document.getElementById('submit-detail-btn');
+    const confirmModal = document.getElementById('confirm-modal');
+    const modalText = document.getElementById('modal-text');
+    const modalCancelBtn = document.getElementById('modal-cancel');
+    const modalConfirmBtn = document.getElementById('modal-confirm');
+    const settingsBtn = document.getElementById('settings-btn');
+    const settingsModal = document.getElementById('settings-modal');
+    const settingsCloseBtn = document.getElementById('settings-close');
+    const settingsSaveBtn = document.getElementById('settings-save');
+    const darkModeToggle = document.getElementById('dark-mode-toggle');
+    const profileNameInput = document.getElementById('profile-name');
+    const profileCityInput = document.getElementById('profile-city');
+    const profileCountryInput = document.getElementById('profile-country');
+    const profileGoalInput = document.getElementById('profile-goal');
+    const gpsBtn = document.getElementById('gps-btn');
+    const locStatusEl = document.getElementById('loc-status');
+    const greetingEl = document.getElementById('greeting-text');
+    const timesStatusEl = document.getElementById('times-status');
+    const exportBackupBtn = document.getElementById('export-backup-btn');
+    const importBackupBtn = document.getElementById('import-backup-btn');
+    const importBackupInput = document.getElementById('import-backup-input');
+    const backupStatusEl = document.getElementById('backup-status');
+    const detectLocBtn = document.getElementById('detect-loc-btn');
+    const calcMethodSelect = document.getElementById('calc-method');
+    const calcSchoolSelect = document.getElementById('calc-school');
+    const nextPrayerPill = document.getElementById('next-prayer-pill');
+    const detailTimesStatus = document.getElementById('detail-times-status');
+    const viewOnboarding = document.getElementById('view-onboarding');
+    const appShell = document.getElementById('app-shell');
+    const obNameInput = document.getElementById('ob-name');
+    const obMethodSelect = document.getElementById('ob-method');
+    const obSchoolSelect = document.getElementById('ob-school');
+    const obGoalInput = document.getElementById('ob-goal');
+    const obTahajjudYes = document.getElementById('ob-tahajjud-yes');
+    const obTahajjudNo = document.getElementById('ob-tahajjud-no');
+    const obError = document.getElementById('ob-error');
+    const obSubmitBtn = document.getElementById('ob-submit');
+    const profileTahajjudToggle = document.getElementById('profile-tahajjud-toggle');
+    const legendAllItem = document.getElementById('legend-all-item');
+    const legendFardItem = document.getElementById('legend-fard-item');
+    const statTahajjudCard = document.getElementById('stat-tahajjud-card');
+    const calMonthLabel = document.getElementById('cal-month-label');
+    const calGrid = document.getElementById('cal-grid');
+    const calDetail = document.getElementById('cal-detail');
+    const prevMonthBtn = document.getElementById('prev-month');
+    const nextMonthBtn = document.getElementById('next-month');
+    const FARD_IDS = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+    let calDate = new Date();
+    calDate.setDate(1);
+
+    function formatDateStr(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const todayStr = formatDateStr(new Date());
+    const todayKey = 'salah-tracker-' + todayStr;
+    let selectedCalDate = null;
+    let lastStreak = 0;
+    let activeDetailDateStr = null;
+    let activeDetailLabel = '';
+    let pendingSubmitDateStr = null;
+    let prayerTimesMap = {};
+    let rawPrayerTimesMap = {};
+    let clockInterval = null;
+    let alarmsConfig = {};
+    let triggeredAlarmsToday = {};
+    let todosList = [];
+    let userProfile = { name: '', city: '', country: '', goal: '', method: '1', school: '0', includeTahajjud: true };
+    let obTahajjudChoice = null;
+
+    function getActivePrayers() {
+      return userProfile.includeTahajjud === false
+        ? prayers.filter((p) => p.id !== 'tahajjud')
+        : prayers;
+    }
+
+    function updateLiveClock() {
+      const now = new Date();
+      const datePart = now.toLocaleDateString(undefined, {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric'
+      });
+      const timePart = now.toLocaleTimeString(undefined, {
+        hour: 'numeric',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+      todayEl.textContent = `${datePart} • ${timePart}`;
+      updateNextPrayerPill(now);
+      checkAlarms(now);
+    }
+
+    function triggerHaptic(pattern) {
+      try {
+        if (navigator && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(pattern);
+        }
+      } catch (e) {}
+    }
+
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + idx * 0.16 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.16);
+          osc.stop(ctx.currentTime + idx * 0.16 + 0.5);
+        });
+      } catch (e) {}
+    }
+
+    function loadAlarms() {
+      try {
+        const raw = localStorage.getItem('salah-tracker-alarms');
+        if (raw) alarmsConfig = JSON.parse(raw) || {};
+      } catch (e) {
+        alarmsConfig = {};
+      }
+    }
+
+    function saveAlarms() {
+      try {
+        localStorage.setItem('salah-tracker-alarms', JSON.stringify(alarmsConfig));
+      } catch (e) {}
+    }
+
+    function checkAlarms(now) {
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+      getActivePrayers().forEach((p) => {
+        const cfg = alarmsConfig[p.id];
+        if (!cfg || !cfg.enabled) return;
+        const raw = rawPrayerTimesMap[p.id];
+        if (!raw) return;
+        const [h, m] = raw.split(' ')[0].split(':').map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return;
+
+        const offset = parseInt(cfg.offset || '0', 10);
+        let alarmMin = (h * 60 + m) - offset;
+        if (alarmMin < 0) alarmMin += 1440;
+
+        const key = `${todayStr}-${p.id}-${offset}`;
+        if (nowMin === alarmMin && !triggeredAlarmsToday[key]) {
+          triggeredAlarmsToday[key] = true;
+          triggerHaptic([100, 60, 100]);
+          playChime();
+          alarmBannerText.textContent = offset > 0
+            ? `🔔 ${p.name} is in ${offset} minutes (${prayerTimesMap[p.id] || ''})`
+            : `🔔 Time for ${p.name} (${prayerTimesMap[p.id] || ''})`;
+          alarmBanner.classList.remove('hidden');
+          try {
+            if (typeof Notification === 'function' && Notification.permission === 'granted') {
+              new Notification(`Salah Reminder: ${p.name}`, { body: alarmBannerText.textContent });
+            }
+          } catch (e) {}
+        }
+      });
+    }
+
+    function updateNextPrayerPill(now) {
+      const order = [
+        { id: 'fajr', name: 'Fajr' },
+        { id: 'dhuhr', name: 'Dhuhr' },
+        { id: 'asr', name: 'Asr' },
+        { id: 'maghrib', name: 'Maghrib' },
+        { id: 'isha', name: 'Isha' }
+      ];
+      if (!rawPrayerTimesMap.fajr) {
+        nextPrayerPill.classList.add('hidden');
+        return;
+      }
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      let next = null;
+      let diffMin = 0;
+
+      for (const item of order) {
+        const raw = rawPrayerTimesMap[item.id];
+        if (!raw) continue;
+        const [h, m] = raw.split(' ')[0].split(':').map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) continue;
+        const targetMin = h * 60 + m;
+        if (targetMin > nowMinutes) {
+          next = item;
+          diffMin = targetMin - nowMinutes;
+          break;
+        }
+      }
+
+      if (!next) {
+        const [fh, fm] = rawPrayerTimesMap.fajr.split(' ')[0].split(':').map(Number);
+        if (!Number.isNaN(fh) && !Number.isNaN(fm)) {
+          next = { name: 'Fajr' };
+          diffMin = (24 * 60 - nowMinutes) + (fh * 60 + fm);
+        }
+      }
+
+      if (next) {
+        const hrs = Math.floor(diffMin / 60);
+        const mins = diffMin % 60;
+        const countdown = hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+        nextPrayerPill.textContent = `Next: ${next.name} in ${countdown}`;
+        nextPrayerPill.classList.remove('hidden');
+      }
+    }
+
+    if (clockInterval) clearInterval(clockInterval);
+    updateLiveClock();
+    clockInterval = setInterval(updateLiveClock, 1000);
+
+    function loadProgress() {
+      try {
+        const saved = localStorage.getItem(todayKey);
+        if (!saved) return;
+        const doneIds = JSON.parse(saved);
+        prayers.forEach((p) => {
+          p.done = Array.isArray(doneIds) && doneIds.includes(p.id);
+        });
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveProgress() {
+      try {
+        const doneIds = prayers.filter((p) => p.done).map((p) => p.id);
+        localStorage.setItem(todayKey, JSON.stringify(doneIds));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function getDateKey(date) {
+      return 'salah-tracker-' + formatDateStr(date);
+    }
+
+    function isFardComplete(doneIds) {
+      return Array.isArray(doneIds) && FARD_IDS.every((id) => doneIds.includes(id));
+    }
+
+    function calculateStreak() {
+      let streak = 0;
+      const checkDate = new Date();
+
+      const todayDone = prayers.filter((p) => p.done).map((p) => p.id);
+      if (isFardComplete(todayDone)) {
+        streak += 1;
+      }
+
+      checkDate.setDate(checkDate.getDate() - 1);
+
+      for (let i = 0; i < 365; i++) {
+        try {
+          const raw = localStorage.getItem(getDateKey(checkDate));
+          if (!raw) break;
+          const doneIds = JSON.parse(raw);
+          if (!isFardComplete(doneIds)) break;
+          streak += 1;
+          checkDate.setDate(checkDate.getDate() - 1);
+        } catch (e) {
+          break;
+        }
+      }
+
+      return streak;
+    }
+
+    function isDayLocked(dateStr) {
+      try {
+        return localStorage.getItem('salah-tracker-locked-' + dateStr) === 'true';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function lockDay(dateStr) {
+      try {
+        localStorage.setItem('salah-tracker-locked-' + dateStr, 'true');
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function openConfirmModal(dateStr, label) {
+      pendingSubmitDateStr = dateStr;
+      modalText.textContent = `Once you submit ${label}, its prayers will be locked and cannot be edited anymore.`;
+      confirmModal.classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      pendingSubmitDateStr = null;
+      confirmModal.classList.add('hidden');
+    }
+
+    modalCancelBtn.addEventListener('click', closeConfirmModal);
+    modalConfirmBtn.addEventListener('click', () => {
+      if (!pendingSubmitDateStr) return;
+      const targetDate = pendingSubmitDateStr;
+      lockDay(targetDate);
+      closeConfirmModal();
+      render();
+      if (activeDetailDateStr === targetDate && !viewDayDetail.classList.contains('hidden')) {
+        renderDayDetailPage(activeDetailDateStr, activeDetailLabel);
+      }
+    });
+
+    function resetDay() {
+      if (isDayLocked(todayStr)) return;
+      prayers.forEach((p) => {
+        p.done = false;
+      });
+      saveProgress();
+      render();
+    }
+
+    submitTodayBtn.addEventListener('click', () => openConfirmModal(todayStr, 'today'));
+
+    resetBtn.addEventListener('click', resetDay);
+
+    function switchTab(tab) {
+      triggerHaptic(8);
+      viewDayDetail.classList.add('hidden');
+      const views = {
+        today: { btn: tabToday, el: viewToday },
+        calendar: { btn: tabCalendar, el: viewCalendar },
+        todos: { btn: tabTodos, el: viewTodos },
+        summary: { btn: tabSummary, el: viewSummary },
+        alarms: { btn: tabAlarms, el: viewAlarms }
+      };
+
+      Object.entries(views).forEach(([key, item]) => {
+        const active = key === tab;
+        item.btn.classList.toggle('active', active);
+        item.el.classList.toggle('hidden', !active);
+        if (active) {
+          item.el.classList.remove('view-animate');
+          void item.el.offsetWidth;
+          item.el.classList.add('view-animate');
+        }
+      });
+
+      if (tab === 'today') render();
+      if (tab === 'calendar') renderCalendar();
+      if (tab === 'todos') renderTodos();
+      if (tab === 'summary') renderSummary();
+      if (tab === 'alarms') renderAlarms();
+    }
+
+    backToCalBtn.addEventListener('click', () => {
+      switchTab('calendar');
+    });
+
+    tabToday.addEventListener('click', () => switchTab('today'));
+    tabCalendar.addEventListener('click', () => switchTab('calendar'));
+    tabTodos.addEventListener('click', () => switchTab('todos'));
+    tabSummary.addEventListener('click', () => switchTab('summary'));
+    tabAlarms.addEventListener('click', () => switchTab('alarms'));
+
+    todoDateInput.value = todayStr;
+    todoWeekdaySelect.value = String(new Date().getDay());
+
+    todoFreqSelect.addEventListener('change', () => {
+      const f = todoFreqSelect.value;
+      todoDateGroup.classList.toggle('hidden', f !== 'once');
+      todoWeekdayGroup.classList.toggle('hidden', f !== 'weekly');
+    });
+
+    addTodoBtn.addEventListener('click', () => {
+      const title = todoTitleInput.value.trim();
+      if (!title) return;
+      triggerHaptic(14);
+      const freq = todoFreqSelect.value;
+      todosList.push({
+        id: 'todo-' + Date.now(),
+        title,
+        freq,
+        date: freq === 'once' ? (todoDateInput.value || todayStr) : '',
+        weekday: freq === 'weekly' ? todoWeekdaySelect.value : '',
+        createdDate: todayStr
+      });
+      saveTodos();
+      todoTitleInput.value = '';
+      renderTodos();
+    });
+
+    function renderTodos() {
+      const todayTasks = getTasksForDate(todayStr);
+      const doneIds = getTodoDoneIds(todayStr);
+      todoListEl.innerHTML = '';
+      todoEmptyNote.classList.toggle('hidden', todayTasks.length > 0);
+
+      todayTasks.forEach((task) => {
+        const isDone = doneIds.includes(task.id);
+        const li = document.createElement('li');
+        li.className = 'todo-item' + (isDone ? ' done' : '');
+
+        const left = document.createElement('div');
+        left.className = 'todo-left';
+
+        const circle = document.createElement('span');
+        circle.className = 'check-circle';
+        circle.textContent = '✓';
+
+        const info = document.createElement('div');
+        info.className = 'prayer-info';
+        const name = document.createElement('span');
+        name.className = 'prayer-name';
+        name.textContent = task.title;
+        const sub = document.createElement('span');
+        sub.className = 'prayer-sub';
+        sub.textContent = task.freq === 'daily' ? 'Daily Habit' : task.freq === 'weekly' ? 'Weekly Habit' : 'Single Day';
+        info.appendChild(name);
+        info.appendChild(sub);
+
+        left.appendChild(circle);
+        left.appendChild(info);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'todo-del-btn';
+        delBtn.setAttribute('aria-label', 'Delete task');
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          todosList = todosList.filter((t) => t.id !== task.id);
+          saveTodos();
+          renderTodos();
+        });
+
+        li.appendChild(left);
+        li.appendChild(delBtn);
+
+        li.addEventListener('click', () => {
+          triggerHaptic(12);
+          const cur = getTodoDoneIds(todayStr);
+          const upd = cur.includes(task.id) ? cur.filter((x) => x !== task.id) : [...cur, task.id];
+          setTodoDoneIds(todayStr, upd);
+          renderTodos();
+        });
+
+        todoListEl.appendChild(li);
+      });
+    }
+
+    function renderAlarms() {
+      alarmListEl.innerHTML = '';
+      getActivePrayers().forEach((p) => {
+        const cfg = alarmsConfig[p.id] || { enabled: false, offset: '0' };
+        const row = document.createElement('div');
+        row.className = 'alarm-item';
+
+        const info = document.createElement('div');
+        info.className = 'alarm-info';
+
+        const title = document.createElement('span');
+        title.className = 'alarm-name';
+        const timeStr = prayerTimesMap[p.id] ? ` (${prayerTimesMap[p.id].split(' – ')[0]})` : '';
+        title.textContent = `${p.name}${timeStr}`;
+
+        const select = document.createElement('select');
+        select.className = 'alarm-select';
+        [
+          ['0', 'At prayer time'],
+          ['5', '5 min before'],
+          ['10', '10 min before'],
+          ['15', '15 min before'],
+          ['30', '30 min before']
+        ].forEach(([val, label]) => {
+          const opt = document.createElement('option');
+          opt.value = val;
+          opt.textContent = label;
+          if (String(cfg.offset) === val) opt.selected = true;
+          select.appendChild(opt);
+        });
+
+        select.addEventListener('change', () => {
+          alarmsConfig[p.id] = { ...(alarmsConfig[p.id] || { enabled: false }), offset: select.value };
+          saveAlarms();
+          triggerHaptic(8);
+        });
+
+        info.appendChild(title);
+        info.appendChild(select);
+
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'switch' + (cfg.enabled ? ' on' : '');
+        toggle.setAttribute('role', 'switch');
+        toggle.setAttribute('aria-checked', String(Boolean(cfg.enabled)));
+        toggle.setAttribute('aria-label', `Toggle ${p.name} alarm`);
+
+        toggle.addEventListener('click', () => {
+          const next = !(alarmsConfig[p.id] && alarmsConfig[p.id].enabled);
+          alarmsConfig[p.id] = { offset: select.value, enabled: next };
+          saveAlarms();
+          triggerHaptic(14);
+          renderAlarms();
+        });
+
+        row.appendChild(info);
+        row.appendChild(toggle);
+        alarmListEl.appendChild(row);
+      });
+    }
+
+    alarmDismissBtn.addEventListener('click', () => {
+      alarmBanner.classList.add('hidden');
+      triggerHaptic(8);
+    });
+
+    testAlarmBtn.addEventListener('click', () => {
+      triggerHaptic([40, 30, 40]);
+      playChime();
+      alarmStatusNote.textContent = 'Played test chime!';
+    });
+
+    notifyPermBtn.addEventListener('click', async () => {
+      triggerHaptic(10);
+      try {
+        if (typeof Notification !== 'function') {
+          alarmStatusNote.textContent = 'Browser notifications unavailable — in-app chime & banner active.';
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        alarmStatusNote.textContent = perm === 'granted'
+          ? 'Notifications enabled!'
+          : 'Notifications blocked — in-app chime & banner will still work.';
+      } catch (e) {
+        alarmStatusNote.textContent = 'Using in-app chime & alert banner.';
+      }
+    });
+
+    prevMonthBtn.addEventListener('click', () => {
+      calDate.setMonth(calDate.getMonth() - 1);
+      renderCalendar();
+    });
+
+    nextMonthBtn.addEventListener('click', () => {
+      calDate.setMonth(calDate.getMonth() + 1);
+      renderCalendar();
+    });
+
+    sumPrevBtn.addEventListener('click', () => {
+      calDate.setMonth(calDate.getMonth() - 1);
+      renderSummary();
+    });
+
+    sumNextBtn.addEventListener('click', () => {
+      calDate.setMonth(calDate.getMonth() + 1);
+      renderSummary();
+    });
+
+    function renderSummary() {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      sumMonthLabel.textContent = calDate.toLocaleDateString(undefined, {
+        month: 'long',
+        year: 'numeric'
+      });
+
+      const activeList = getActivePrayers();
+      statTahajjudCard.classList.toggle('hidden', userProfile.includeTahajjud === false);
+
+      let fullFardDays = 0;
+      let tahajjudNights = 0;
+      let totalPrayers = 0;
+      const counts = {};
+      activeList.forEach((p) => { counts[p.id] = 0; });
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = formatDateStr(new Date(year, month, day));
+        const doneIds = getSavedDayIds(dateStr);
+        if (doneIds.length === 0) continue;
+
+        const activeDone = activeList.filter((p) => doneIds.includes(p.id));
+        totalPrayers += activeDone.length;
+        if (isFardComplete(doneIds)) fullFardDays += 1;
+        if (userProfile.includeTahajjud !== false && doneIds.includes('tahajjud')) tahajjudNights += 1;
+
+        activeList.forEach((p) => {
+          if (doneIds.includes(p.id)) counts[p.id] += 1;
+        });
+      }
+
+      statFardDays.textContent = fullFardDays;
+      statTahajjud.textContent = tahajjudNights;
+      statTotal.textContent = totalPrayers;
+
+      breakdownList.innerHTML = '';
+      activeList.forEach((p) => {
+        const row = document.createElement('div');
+        row.className = 'breakdown-row';
+
+        const top = document.createElement('div');
+        top.className = 'breakdown-top';
+
+        const name = document.createElement('span');
+        name.textContent = p.name;
+
+        const count = document.createElement('span');
+        count.className = 'breakdown-count';
+        count.textContent = `${counts[p.id]} / ${daysInMonth} days`;
+
+        top.appendChild(name);
+        top.appendChild(count);
+
+        const track = document.createElement('div');
+        track.className = 'breakdown-track';
+
+        const fill = document.createElement('div');
+        fill.className = 'breakdown-fill';
+        fill.style.width = `${(counts[p.id] / daysInMonth) * 100}%`;
+
+        track.appendChild(fill);
+        row.appendChild(top);
+        row.appendChild(track);
+        breakdownList.appendChild(row);
+      });
+    }
+
+    function getSavedDayIds(dateStr) {
+      if (dateStr === todayStr) {
+        return prayers.filter((p) => p.done).map((p) => p.id);
+      }
+      try {
+        const raw = localStorage.getItem('salah-tracker-' + dateStr);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDayIds(dateStr, doneIds) {
+      try {
+        localStorage.setItem('salah-tracker-' + dateStr, JSON.stringify(doneIds));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+      if (dateStr === todayStr) {
+        prayers.forEach((p) => {
+          p.done = doneIds.includes(p.id);
+        });
+        render();
+      } else {
+        const streak = calculateStreak();
+        streakEl.textContent = `🔥 ${streak} ${streak === 1 ? 'day' : 'days'} streak`;
+      }
+    }
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem('salah-tracker-todos');
+        todosList = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(todosList)) todosList = [];
+      } catch (e) {
+        todosList = [];
+      }
+    }
+
+    function saveTodos() {
+      try {
+        localStorage.setItem('salah-tracker-todos', JSON.stringify(todosList));
+      } catch (e) {}
+    }
+
+    function getTodoDoneIds(dateStr) {
+      try {
+        const raw = localStorage.getItem('salah-tracker-todo-done-' + dateStr);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setTodoDoneIds(dateStr, ids) {
+      try {
+        localStorage.setItem('salah-tracker-todo-done-' + dateStr, JSON.stringify(ids));
+      } catch (e) {}
+    }
+
+    function getTasksForDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const weekday = new Date(y, m - 1, d).getDay();
+      return todosList.filter((t) => {
+        if (t.freq === 'once') return t.date === dateStr;
+        if (t.createdDate && dateStr < t.createdDate) return false;
+        if (t.freq === 'daily') return true;
+        if (t.freq === 'weekly') return Number(t.weekday) === weekday;
+        return false;
+      });
+    }
+
+    function areAllTodosDone(dateStr) {
+      const tasks = getTasksForDate(dateStr);
+      if (tasks.length === 0) return true;
+      const done = getTodoDoneIds(dateStr);
+      return tasks.every((t) => done.includes(t.id));
+    }
+
+    function getDayStatus(dateStr) {
+      if (dateStr > todayStr) {
+        return { cls: '', fardCount: 0, hasTahajjud: false };
+      }
+      const doneIds = getSavedDayIds(dateStr);
+      const tasksForDay = getTasksForDate(dateStr);
+      const allTodosDone = areAllTodosDone(dateStr);
+
+      if (doneIds.length === 0 && tasksForDay.length === 0) {
+        return { cls: '', fardCount: 0, hasTahajjud: false };
+      }
+
+      const fardCount = FARD_IDS.filter((id) => doneIds.includes(id)).length;
+      const hasTahajjud = doneIds.includes('tahajjud');
+      const allSalahDone = userProfile.includeTahajjud === false
+        ? fardCount === 5
+        : fardCount === 5 && hasTahajjud;
+
+      if (allSalahDone && allTodosDone) {
+        return { cls: 'status-all-todos', fardCount, hasTahajjud };
+      }
+
+      if (userProfile.includeTahajjud === false) {
+        if (fardCount === 5) {
+          return { cls: 'status-all', fardCount, hasTahajjud: false };
+        }
+        return { cls: 'status-partial', fardCount, hasTahajjud: false };
+      }
+
+      if (fardCount === 5 && hasTahajjud) {
+        return { cls: 'status-all', fardCount, hasTahajjud };
+      }
+      if (fardCount === 5) {
+        return { cls: 'status-fard', fardCount, hasTahajjud };
+      }
+      return { cls: 'status-partial', fardCount, hasTahajjud };
+    }
+
+    function openDayDetailPage(dateStr, label) {
+      if (dateStr > todayStr) {
+        calDetail.textContent = `${label}: Future date — cannot log yet.`;
+        return;
+      }
+      activeDetailDateStr = dateStr;
+      activeDetailLabel = label;
+
+      viewCalendar.classList.add('hidden');
+      viewDayDetail.classList.remove('hidden');
+      viewDayDetail.classList.remove('view-animate');
+      void viewDayDetail.offsetWidth;
+      viewDayDetail.classList.add('view-animate');
+
+      detailPrayerList.dataset.times = '';
+      detailTimesStatus.textContent = '';
+      renderDayDetailPage(dateStr, label);
+      fetchDateSpecificTimes(dateStr);
+    }
+
+    async function fetchDateSpecificTimes(dateStr) {
+      const [yyyy, mm, dd] = dateStr.split('-');
+      const method = userProfile.method || '1';
+      const school = userProfile.school || '0';
+      let url = '';
+      if (userProfile.city && userProfile.country) {
+        url = `https://api.aladhan.com/v1/timingsByCity/${dd}-${mm}-${yyyy}?city=${encodeURIComponent(userProfile.city)}&country=${encodeURIComponent(userProfile.country)}&method=${method}&school=${school}`;
+      } else {
+        try {
+          const rawCoords = localStorage.getItem('salah-tracker-coords');
+          if (rawCoords) {
+            const { latitude, longitude } = JSON.parse(rawCoords);
+            url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${latitude}&longitude=${longitude}&method=${method}&school=${school}`;
+          }
+        } catch (e) {}
+      }
+      if (!url) return;
+      try {
+        detailTimesStatus.textContent = 'Loading prayer times for this date...';
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.data && data.data.timings && activeDetailDateStr === dateStr) {
+          const t = data.data.timings;
+          const map = buildPrayerWindows(t);
+          detailPrayerList.dataset.times = JSON.stringify(map);
+          detailTimesStatus.textContent = 'Prayer times shown for this date.';
+          renderDayDetailPage(dateStr, activeDetailLabel);
+        }
+      } catch (e) {
+        detailTimesStatus.textContent = '';
+      }
+    }
+
+    function renderDayDetailPage(dateStr, label) {
+      const locked = isDayLocked(dateStr);
+      const doneIds = getSavedDayIds(dateStr);
+
+      detailDateTitle.textContent = label;
+      detailLockedPill.classList.toggle('hidden', !locked);
+      detailActions.classList.toggle('hidden', locked);
+
+      detailPrayerList.innerHTML = '';
+      const activeList = getActivePrayers();
+      activeList.forEach((prayer) => {
+        const isDone = doneIds.includes(prayer.id);
+        const li = document.createElement('li');
+        li.className = 'prayer-item' + (isDone ? ' done' : '') + (locked ? ' locked' : '');
+        li.setAttribute('role', 'button');
+        li.setAttribute('tabindex', locked ? '-1' : '0');
+        li.setAttribute('aria-pressed', String(isDone));
+
+        const info = document.createElement('div');
+        info.className = 'prayer-info';
+
+        const name = document.createElement('span');
+        name.className = 'prayer-name';
+        name.textContent = prayer.name;
+
+        const sub = document.createElement('span');
+        sub.className = 'prayer-sub';
+        const liveTime = prayerTimesMap[prayer.id];
+        sub.textContent = liveTime ? `${prayer.timeLabel} • ${liveTime}` : prayer.timeLabel;
+
+        info.appendChild(name);
+        info.appendChild(sub);
+
+        const circle = document.createElement('span');
+        circle.className = 'check-circle';
+        circle.textContent = '✓';
+
+        li.appendChild(info);
+        li.appendChild(circle);
+
+        if (!locked) {
+          const handleToggle = () => {
+            const current = getSavedDayIds(dateStr);
+            const updated = current.includes(prayer.id)
+              ? current.filter((id) => id !== prayer.id)
+              : [...current, prayer.id];
+            saveDayIds(dateStr, updated);
+            renderDayDetailPage(dateStr, label);
+          };
+          li.addEventListener('click', handleToggle);
+          li.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleToggle();
+            }
+          });
+        }
+
+        detailPrayerList.appendChild(li);
+      });
+
+      const completed = activeList.filter((p) => doneIds.includes(p.id)).length;
+      const percent = (completed / activeList.length) * 100;
+      detailProgressCount.textContent = `${completed} / ${activeList.length} completed`;
+      detailProgressFill.style.width = `${percent}%`;
+
+      if (locked) {
+        detailFooterNote.textContent = 'Submitted and locked — this day can no longer be edited.';
+      } else if (completed === 0) {
+        detailFooterNote.textContent = 'Tap a prayer to mark it completed.';
+      } else if (completed < activeList.length) {
+        detailFooterNote.textContent = `${activeList.length - completed} remaining for this day.`;
+      } else {
+        detailFooterNote.textContent = `MashaAllah! All ${activeList.length} prayers completed.`;
+      }
+
+      const dayTasks = getTasksForDate(dateStr);
+      const dayDoneIds = getTodoDoneIds(dateStr);
+      detailTodoTitle.classList.toggle('hidden', dayTasks.length === 0);
+      detailTodoList.innerHTML = '';
+      dayTasks.forEach((task) => {
+        const isDone = dayDoneIds.includes(task.id);
+        const li = document.createElement('li');
+        li.className = 'todo-item' + (isDone ? ' done' : '');
+        li.innerHTML = '';
+
+        const left = document.createElement('div');
+        left.className = 'todo-left';
+
+        const circle = document.createElement('span');
+        circle.className = 'check-circle';
+        circle.textContent = '✓';
+
+        const info = document.createElement('div');
+        info.className = 'prayer-info';
+        const name = document.createElement('span');
+        name.className = 'prayer-name';
+        name.textContent = task.title;
+        const sub = document.createElement('span');
+        sub.className = 'prayer-sub';
+        sub.textContent = task.freq === 'daily' ? 'Daily Habit' : task.freq === 'weekly' ? 'Weekly Habit' : 'Single Day';
+        info.appendChild(name);
+        info.appendChild(sub);
+
+        left.appendChild(circle);
+        left.appendChild(info);
+        li.appendChild(left);
+
+        li.addEventListener('click', () => {
+          triggerHaptic(12);
+          const cur = getTodoDoneIds(dateStr);
+          const upd = cur.includes(task.id) ? cur.filter((x) => x !== task.id) : [...cur, task.id];
+          setTodoDoneIds(dateStr, upd);
+          renderDayDetailPage(dateStr, label);
+        });
+
+        detailTodoList.appendChild(li);
+      });
+    }
+
+    detailResetBtn.addEventListener('click', () => {
+      if (!activeDetailDateStr || isDayLocked(activeDetailDateStr)) return;
+      saveDayIds(activeDetailDateStr, []);
+      renderDayDetailPage(activeDetailDateStr, activeDetailLabel);
+    });
+
+    submitDetailBtn.addEventListener('click', () => {
+      if (!activeDetailDateStr) return;
+      openConfirmModal(activeDetailDateStr, activeDetailLabel);
+    });
+
+    function renderCalendar() {
+      const year = calDate.getFullYear();
+      const month = calDate.getMonth();
+      calMonthLabel.textContent = calDate.toLocaleDateString(undefined, {
+        month: 'long',
+        year: 'numeric'
+      });
+
+      calGrid.innerHTML = '';
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        calGrid.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateObj = new Date(year, month, day);
+        const dateStr = formatDateStr(dateObj);
+        const status = getDayStatus(dateStr);
+
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className =
+          'cal-day' +
+          (status.cls ? ' ' + status.cls : '') +
+          (dateStr === todayStr ? ' today' : '') +
+          (dateStr === selectedCalDate ? ' selected' : '');
+        cell.textContent = day;
+
+        cell.addEventListener('click', () => {
+          selectedCalDate = dateStr;
+          const label = dateObj.toLocaleDateString(undefined, {
+            weekday: 'long',
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+          });
+          openDayDetailPage(dateStr, label);
+        });
+
+        calGrid.appendChild(cell);
+      }
+    }
+
+    function celebrate() {
+      if (typeof confetti === 'function') {
+        confetti({
+          particleCount: 55,
+          spread: 65,
+          origin: { y: 0.65 },
+          colors: ['#10b981', '#0d9488', '#f59e0b', '#a7f3d0']
+        });
+      }
+    }
+
+    function togglePrayer(id) {
+      if (isDayLocked(todayStr)) return;
+      const prayer = prayers.find((p) => p.id === id);
+      if (prayer) {
+        triggerHaptic(12);
+        const wasFardDone = isFardComplete(prayers.filter((p) => p.done).map((p) => p.id));
+        prayer.done = !prayer.done;
+        saveProgress();
+        render();
+        const isNowFardDone = isFardComplete(prayers.filter((p) => p.done).map((p) => p.id));
+        if (!wasFardDone && isNowFardDone) {
+          triggerHaptic([20, 40, 30]);
+          celebrate();
+        }
+      }
+    }
+
+    function render() {
+      const locked = isDayLocked(todayStr);
+      const activeList = getActivePrayers();
+      todayActions.classList.toggle('hidden', locked);
+      listEl.innerHTML = '';
+
+      activeList.forEach((prayer) => {
+        const li = document.createElement('li');
+        li.className = 'prayer-item' + (prayer.done ? ' done' : '') + (locked ? ' locked' : '');
+        li.setAttribute('role', 'button');
+        li.setAttribute('tabindex', locked ? '-1' : '0');
+        li.setAttribute('aria-pressed', String(prayer.done));
+
+        const info = document.createElement('div');
+        info.className = 'prayer-info';
+
+        const name = document.createElement('span');
+        name.className = 'prayer-name';
+        name.textContent = prayer.name;
+
+        const sub = document.createElement('span');
+        sub.className = 'prayer-sub';
+        const detailTimes = detailPrayerList.dataset.times ? JSON.parse(detailPrayerList.dataset.times) : prayerTimesMap;
+        const liveTime = detailTimes[prayer.id];
+        sub.textContent = liveTime ? `${prayer.timeLabel} • ${liveTime}` : prayer.timeLabel;
+
+        info.appendChild(name);
+        info.appendChild(sub);
+
+        const circle = document.createElement('span');
+        circle.className = 'check-circle';
+        circle.textContent = '✓';
+
+        li.appendChild(info);
+        li.appendChild(circle);
+
+        if (!locked) {
+          li.addEventListener('click', () => togglePrayer(prayer.id));
+          li.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              togglePrayer(prayer.id);
+            }
+          });
+        }
+
+        listEl.appendChild(li);
+      });
+
+      const completed = activeList.filter((p) => p.done).length;
+      const percent = (completed / activeList.length) * 100;
+
+      countEl.textContent = `${completed} / ${activeList.length} completed`;
+      fillEl.style.width = `${percent}%`;
+
+      const streak = calculateStreak();
+      streakEl.textContent = `🔥 ${streak} ${streak === 1 ? 'day' : 'days'} streak`;
+      if (streak > lastStreak) {
+        streakEl.classList.remove('bump');
+        void streakEl.offsetWidth;
+        streakEl.classList.add('bump');
+      }
+      lastStreak = streak;
+
+      if (locked) {
+        noteEl.textContent = '🔒 Today is submitted and locked.';
+      } else if (completed === 0) {
+        noteEl.textContent = 'Tap a prayer to mark it completed.';
+      } else if (completed < activeList.length) {
+        noteEl.textContent = `${activeList.length - completed} remaining for today.`;
+      } else {
+        noteEl.textContent = `MashaAllah! All ${activeList.length} prayers completed today.`;
+      }
+    }
+
+    function format12Hour(timeStr) {
+      if (!timeStr) return '';
+      const clean = timeStr.split(' ')[0];
+      const parts = clean.split(':');
+      if (parts.length < 2) return clean;
+      let hour = parseInt(parts[0], 10);
+      const min = parts[1];
+      if (Number.isNaN(hour)) return clean;
+      const suffix = hour >= 12 ? 'PM' : 'AM';
+      hour = hour % 12 || 12;
+      return `${hour}:${min} ${suffix}`;
+    }
+
+    function applyDarkMode(enabled) {
+      document.body.classList.toggle('dark', enabled);
+      darkModeToggle.classList.toggle('on', enabled);
+      darkModeToggle.setAttribute('aria-checked', String(enabled));
+    }
+
+    function loadSettingsAndProfile() {
+      try {
+        const dark = localStorage.getItem('salah-tracker-dark') === 'true';
+        applyDarkMode(dark);
+
+        const rawProfile = localStorage.getItem('salah-tracker-profile');
+        if (rawProfile) {
+          userProfile = { ...userProfile, ...JSON.parse(rawProfile) };
+        }
+      } catch (e) {
+        // Ignore storage errors
+      }
+      profileNameInput.value = userProfile.name || '';
+      profileCityInput.value = userProfile.city || '';
+      profileCountryInput.value = userProfile.country || '';
+      profileGoalInput.value = userProfile.goal || '';
+      calcMethodSelect.value = userProfile.method || '1';
+      calcSchoolSelect.value = userProfile.school || '0';
+      const incTahajjud = userProfile.includeTahajjud !== false;
+      profileTahajjudToggle.classList.toggle('on', incTahajjud);
+      profileTahajjudToggle.setAttribute('aria-checked', String(incTahajjud));
+      updateTahajjudUI();
+      updateGreeting();
+    }
+
+    function updateTahajjudUI() {
+      const inc = userProfile.includeTahajjud !== false;
+      legendAllItem.innerHTML = inc
+        ? '<span class="legend-dot dot-all"></span>All (incl. Tahajjud)'
+        : '<span class="legend-dot dot-all"></span>All 5 Fard';
+      legendFardItem.classList.toggle('hidden', !inc);
+    }
+
+    function buildPrayerWindows(t) {
+      return {
+        tahajjud: `${format12Hour(t.Lastthird)} – ${format12Hour(t.Fajr)}`,
+        fajr: `${format12Hour(t.Fajr)} – ${format12Hour(t.Sunrise)}`,
+        dhuhr: `${format12Hour(t.Dhuhr)} – ${format12Hour(t.Asr)}`,
+        asr: `${format12Hour(t.Asr)} – ${format12Hour(t.Maghrib)}`,
+        maghrib: `${format12Hour(t.Maghrib)} – ${format12Hour(t.Isha)}`,
+        isha: `${format12Hour(t.Isha)} – ${format12Hour(t.Fajr)}`
+      };
+    }
+
+    function updateGreeting() {
+      const name = (userProfile.name || '').trim();
+      const goal = (userProfile.goal || '').trim();
+      if (name || goal) {
+        const parts = [];
+        if (name) parts.push(`Assalamu Alaikum, ${name}`);
+        if (goal) parts.push(goal);
+        greetingEl.textContent = parts.join(' • ');
+        greetingEl.classList.remove('hidden');
+      } else {
+        greetingEl.classList.add('hidden');
+      }
+    }
+
+    function applyTimingsData(timings, sourceLabel) {
+      if (!timings) return;
+      rawPrayerTimesMap = {
+        tahajjud: timings.Lastthird,
+        fajr: timings.Fajr,
+        dhuhr: timings.Dhuhr,
+        asr: timings.Asr,
+        maghrib: timings.Maghrib,
+        isha: timings.Isha
+      };
+      prayerTimesMap = buildPrayerWindows(timings);
+      try {
+        localStorage.setItem(
+          'salah-times-' + todayStr,
+          JSON.stringify({ map: prayerTimesMap, raw: rawPrayerTimesMap, label: sourceLabel })
+        );
+      } catch (e) {
+        // Ignore storage errors
+      }
+      timesStatusEl.textContent = `Prayer times: ${sourceLabel}`;
+      locStatusEl.textContent = `Active: ${sourceLabel}`;
+      updateLiveClock();
+      render();
+    }
+
+    async function fetchPrayerTimesByCoords(lat, lng, label) {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const method = userProfile.method || '1';
+      const school = userProfile.school || '0';
+      const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${lat}&longitude=${lng}&method=${method}&school=${school}`;
+      try {
+        timesStatusEl.textContent = 'Updating prayer times...';
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.data && data.data.timings) {
+          applyTimingsData(data.data.timings, label || 'Your location');
+        } else {
+          timesStatusEl.textContent = 'Could not load times — set city in Settings.';
+        }
+      } catch (e) {
+        applyOfflineTimesFallback();
+      }
+    }
+
+    async function fetchPrayerTimesByCity(city, country) {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      const method = userProfile.method || '1';
+      const school = userProfile.school || '0';
+      const url = `https://api.aladhan.com/v1/timingsByCity/${dd}-${mm}-${yyyy}?city=${encodeURIComponent(city)}&country=${encodeURIComponent(country)}&method=${method}&school=${school}`;
+      try {
+        timesStatusEl.textContent = `Fetching times for ${city}...`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.data && data.data.timings) {
+          applyTimingsData(data.data.timings, `${city}, ${country}`);
+        } else {
+          timesStatusEl.textContent = 'City not found — check spelling in Settings.';
+        }
+      } catch (e) {
+        applyOfflineTimesFallback();
+      }
+    }
+
+    async function fallbackIpLocation() {
+      try {
+        locStatusEl.textContent = 'Detecting approximate location...';
+        timesStatusEl.textContent = 'Detecting location...';
+        const res = await fetch('https://get.geojs.io/v1/ip/geo.json');
+        const geo = await res.json();
+        if (geo && geo.latitude && geo.longitude) {
+          const lat = parseFloat(geo.latitude);
+          const lng = parseFloat(geo.longitude);
+          const label = geo.city ? `${geo.city}, ${geo.country || ''}`.replace(/, $/, '') : 'Detected location';
+          try {
+            localStorage.setItem('salah-tracker-coords', JSON.stringify({ latitude: lat, longitude: lng, label }));
+          } catch (e) {}
+          fetchPrayerTimesByCoords(lat, lng, label);
+          return;
+        }
+      } catch (e) {
+        // Ignore IP lookup errors
+      }
+      locStatusEl.textContent = 'Location blocked — enter your City & Country above.';
+      applyOfflineTimesFallback();
+    }
+
+    function applyOfflineTimesFallback() {
+      try {
+        const keys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('salah-times-')) keys.push(k);
+        }
+        keys.sort().reverse();
+        for (const k of keys) {
+          const parsed = JSON.parse(localStorage.getItem(k) || 'null');
+          if (parsed && parsed.map) {
+            prayerTimesMap = parsed.map;
+            rawPrayerTimesMap = parsed.raw || {};
+            timesStatusEl.textContent = `Offline — showing last saved times (${parsed.label || 'Cached'})`;
+            updateLiveClock();
+            render();
+            return;
+          }
+        }
+      } catch (e) {}
+      timesStatusEl.textContent = navigator.onLine
+        ? 'Enter your city in Settings for live times.'
+        : 'Offline — checklists & history work normally.';
+    }
+
+    function requestGpsTimes() {
+      if (!navigator.geolocation) {
+        fallbackIpLocation();
+        return;
+      }
+      locStatusEl.textContent = 'Requesting location permission...';
+      timesStatusEl.textContent = 'Requesting location permission...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          try {
+            localStorage.setItem('salah-tracker-coords', JSON.stringify({ latitude, longitude, label: 'GPS location' }));
+          } catch (e) {}
+          fetchPrayerTimesByCoords(latitude, longitude, 'GPS location');
+        },
+        () => {
+          fallbackIpLocation();
+        },
+        { timeout: 6000 }
+      );
+    }
+
+    function initPrayerTimes() {
+      try {
+        const cached = localStorage.getItem('salah-times-' + todayStr);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && parsed.map) {
+            prayerTimesMap = parsed.map;
+            rawPrayerTimesMap = parsed.raw || {};
+            timesStatusEl.textContent = `Prayer times: ${parsed.label || 'Today'}`;
+            locStatusEl.textContent = `Active: ${parsed.label || 'Today'}`;
+            updateLiveClock();
+            render();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      if (userProfile.city && userProfile.country) {
+        fetchPrayerTimesByCity(userProfile.city, userProfile.country);
+        return;
+      }
+
+      try {
+        const rawCoords = localStorage.getItem('salah-tracker-coords');
+        if (rawCoords) {
+          const { latitude, longitude, label } = JSON.parse(rawCoords);
+          fetchPrayerTimesByCoords(latitude, longitude, label || 'Saved location');
+          return;
+        }
+      } catch (e) {}
+
+      requestGpsTimes();
+    }
+
+    settingsBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('hidden');
+    });
+
+    settingsCloseBtn.addEventListener('click', () => {
+      settingsModal.classList.add('hidden');
+    });
+
+    darkModeToggle.addEventListener('click', () => {
+      const next = !document.body.classList.contains('dark');
+      applyDarkMode(next);
+      try {
+        localStorage.setItem('salah-tracker-dark', String(next));
+      } catch (e) {}
+    });
+
+    gpsBtn.addEventListener('click', requestGpsTimes);
+    detectLocBtn.addEventListener('click', requestGpsTimes);
+
+    profileTahajjudToggle.addEventListener('click', () => {
+      const next = !profileTahajjudToggle.classList.contains('on');
+      profileTahajjudToggle.classList.toggle('on', next);
+      profileTahajjudToggle.setAttribute('aria-checked', String(next));
+    });
+
+    settingsSaveBtn.addEventListener('click', () => {
+      userProfile = {
+        name: profileNameInput.value.trim(),
+        city: profileCityInput.value.trim(),
+        country: profileCountryInput.value.trim(),
+        goal: profileGoalInput.value.trim(),
+        method: calcMethodSelect.value,
+        school: calcSchoolSelect.value,
+        includeTahajjud: profileTahajjudToggle.classList.contains('on')
+      };
+      try {
+        localStorage.setItem('salah-tracker-profile', JSON.stringify(userProfile));
+        localStorage.removeItem('salah-times-' + todayStr);
+      } catch (e) {}
+      updateTahajjudUI();
+      updateGreeting();
+      render();
+      settingsModal.classList.add('hidden');
+      if (userProfile.city && userProfile.country) {
+        fetchPrayerTimesByCity(userProfile.city, userProfile.country);
+      } else {
+        try {
+          const rawCoords = localStorage.getItem('salah-tracker-coords');
+          if (rawCoords) {
+            const { latitude, longitude, label } = JSON.parse(rawCoords);
+            fetchPrayerTimesByCoords(latitude, longitude, label || 'Saved location');
+            return;
+          }
+        } catch (e) {}
+        requestGpsTimes();
+      }
+    });
+
+    function selectObTahajjud(val) {
+      obTahajjudChoice = val;
+      obTahajjudYes.classList.toggle('selected', val === true);
+      obTahajjudNo.classList.toggle('selected', val === false);
+    }
+
+    obTahajjudYes.addEventListener('click', () => selectObTahajjud(true));
+    obTahajjudNo.addEventListener('click', () => selectObTahajjud(false));
+
+    obSubmitBtn.addEventListener('click', () => {
+      const name = obNameInput.value.trim();
+      const goal = obGoalInput.value.trim();
+      const method = obMethodSelect.value;
+      const school = obSchoolSelect.value;
+
+      if (!name || !goal || obTahajjudChoice === null) {
+        obError.textContent = 'Please enter your name, daily goal, and choose whether to track Tahajjud.';
+        obError.classList.remove('hidden');
+        return;
+      }
+
+      obError.classList.add('hidden');
+      userProfile = {
+        ...userProfile,
+        name,
+        goal,
+        method,
+        school,
+        includeTahajjud: obTahajjudChoice
+      };
+      try {
+        localStorage.setItem('salah-tracker-profile', JSON.stringify(userProfile));
+        localStorage.setItem('salah-tracker-onboarded-v2', 'true');
+        localStorage.removeItem('salah-times-' + todayStr);
+      } catch (e) {}
+
+      loadSettingsAndProfile();
+      viewOnboarding.classList.add('hidden');
+      appShell.classList.remove('hidden');
+      render();
+      initPrayerTimes();
+    });
+
+    function updateHijriBadge() {
+      try {
+        const hijri = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        }).format(new Date());
+        if (hijri) {
+          hijriBadge.textContent = `🌙 ${hijri}`;
+        }
+      } catch (e) {
+        hijriBadge.textContent = '🌙 Daily Salah';
+      }
+    }
+
+    function startApp() {
+      updateHijriBadge();
+      loadSettingsAndProfile();
+      loadAlarms();
+      loadTodos();
+      loadProgress();
+      let isOnboarded = false;
+      try {
+        isOnboarded = localStorage.getItem('salah-tracker-onboarded-v2') === 'true' && Boolean(userProfile.name);
+      } catch (e) {}
+
+      if (!isOnboarded) {
+        appShell.classList.add('hidden');
+        viewOnboarding.classList.remove('hidden');
+      } else {
+        viewOnboarding.classList.add('hidden');
+        appShell.classList.remove('hidden');
+        render();
+        initPrayerTimes();
+      }
+    }
+
+    exportBackupBtn.addEventListener('click', () => {
+      try {
+        const data = {};
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith('salah-')) {
+            data[k] = localStorage.getItem(k);
+          }
+        }
+        const payload = {
+          app: 'Salah Tracker',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          data
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `salah-tracker-backup-${todayStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        backupStatusEl.textContent = `Exported ${Object.keys(data).length} saved items.`;
+        triggerHaptic(12);
+      } catch (e) {
+        backupStatusEl.textContent = 'Could not export backup.';
+      }
+    });
+
+    importBackupBtn.addEventListener('click', () => {
+      importBackupInput.value = '';
+      importBackupInput.click();
+    });
+
+    importBackupInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (
+            !parsed ||
+            typeof parsed !== 'object' ||
+            parsed.app !== 'Salah Tracker' ||
+            !parsed.data ||
+            typeof parsed.data !== 'object' ||
+            Array.isArray(parsed.data)
+          ) {
+            backupStatusEl.textContent = 'Invalid backup file: missing Salah Tracker format.';
+            return;
+          }
+
+          const entries = Object.entries(parsed.data);
+          for (const [k, v] of entries) {
+            if (!k.startsWith('salah-') || typeof v !== 'string') {
+              backupStatusEl.textContent = 'Invalid backup file: corrupted entry detected.';
+              return;
+            }
+          }
+
+          for (const [k, v] of entries) {
+            localStorage.setItem(k, v);
+          }
+
+          startApp();
+          backupStatusEl.textContent = `Restored ${entries.length} saved items successfully.`;
+          triggerHaptic([15, 30, 15]);
+        } catch (err) {
+          backupStatusEl.textContent = 'Invalid JSON file — existing data was not changed.';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    window.addEventListener('online', () => {
+      initPrayerTimes();
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    startApp();
+  </script>
+</body>
+</html>
